@@ -1,0 +1,9 @@
+<h3>Nth Left / Right Airport Result</h3>
+
+{% if result %}
+    <p><b>Result:</b> {{ result }}</p>
+{% else %}
+    <p>No result found</p>
+{% endif %}
+
+<a href="{% url 'route_list' %}">← Back</a>

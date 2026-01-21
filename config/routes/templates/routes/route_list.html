@@ -1,0 +1,199 @@
+{% load static %}
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Airport Routes</title>
+
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+
+<body class="bg-light">
+
+<div class="container py-4">
+
+    <h2 class="mb-4 text-primary">✈ Airport Routes Management</h2>
+
+    <!-- ADD ROUTE -->
+    <div class="card shadow-sm mb-4">
+        <div class="card-header fw-bold">Add Airport Route</div>
+        <div class="card-body">
+
+            <form id="routeForm" class="row g-3">
+                {% csrf_token %}
+
+                <div class="col-md-3">
+                    <label class="form-label">Parent Airport</label>
+                    <input type="text" id="parent" class="form-control" required>
+                </div>
+
+                <div class="col-md-3">
+                    <label class="form-label">Child Airport</label>
+                    <input type="text" id="child" class="form-control" required>
+                </div>
+
+                <div class="col-md-2">
+                    <label class="form-label">Position</label>
+                    <select id="position" class="form-select">
+                        <option value="LEFT">LEFT</option>
+                        <option value="RIGHT">RIGHT</option>
+                    </select>
+                </div>
+
+                <div class="col-md-2">
+                    <label class="form-label">Duration</label>
+                    <input type="number" id="duration" class="form-control" required>
+                </div>
+
+                <div class="col-md-2 d-flex align-items-end">
+                    <button type="submit" class="btn btn-primary w-100">
+                        Add Route
+                    </button>
+                </div>
+            </form>
+
+        </div>
+    </div>
+
+    <!-- ROUTES TABLE -->
+    <div class="card shadow-sm mb-4">
+        <div class="card-header fw-bold">Airport Routes</div>
+        <div class="card-body table-responsive">
+
+            <table class="table table-bordered table-hover align-middle">
+                <thead class="table-light">
+                    <tr>
+                        <th>Parent</th>
+                        <th>Child</th>
+                        <th>Position</th>
+                        <th>Duration</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for route in routes %}
+                    <tr>
+                        <td>{{ route.parent.code }}</td>
+                        <td>{{ route.child.code }}</td>
+
+                        <td>
+                            <select id="pos{{ route.id }}" class="form-select form-select-sm">
+                                <option value="LEFT" {% if route.position == 'LEFT' %}selected{% endif %}>LEFT</option>
+                                <option value="RIGHT" {% if route.position == 'RIGHT' %}selected{% endif %}>RIGHT</option>
+                            </select>
+                        </td>
+
+                        <td>
+                            <input type="number"
+                                   id="dur{{ route.id }}"
+                                   class="form-control form-control-sm"
+                                   value="{{ route.duration }}">
+                        </td>
+
+                        <td>
+                            <button class="btn btn-sm btn-success"
+                                    onclick="updateRoute('{{ route.id }}')"
+>
+                            Update
+                            </button>
+                            <button class="btn btn-sm btn-danger"
+                                    onclick="deleteRoute('{{ route.id }}')">
+                            Delete
+                            </button>
+
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="5" class="text-center text-muted">
+                            No routes found
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+
+        </div>
+    </div>
+
+    <!-- NTH LEFT / RIGHT -->
+    <div class="card shadow-sm mb-4">
+        <div class="card-header fw-bold">Find Nth Left / Right Airport</div>
+        <div class="card-body">
+
+            <form method="get" action="{% url 'find_nth_node' %}" class="row g-3">
+                <div class="col-md-4">
+                    <input type="text" name="start" class="form-control"
+                           placeholder="Start Airport" required>
+                </div>
+
+                <div class="col-md-3">
+                    <select name="direction" class="form-select">
+                        <option value="LEFT">LEFT</option>
+                        <option value="RIGHT">RIGHT</option>
+                    </select>
+                </div>
+
+                <div class="col-md-3">
+                    <input type="number" name="n" min="1"
+                           class="form-control" placeholder="N" required>
+                </div>
+
+                <div class="col-md-2">
+                    <button type="submit" class="btn btn-dark w-100">
+                        Search
+                    </button>
+                </div>
+            </form>
+
+            <!-- RESULT REMOVED (NOW OPENS NEW PAGE) -->
+
+        </div>
+    </div>
+   
+    <!-- LONGEST ROUTE -->
+    <div class="card shadow-sm mb-4">
+        <div class="card-header fw-bold">Find Longest Route</div>
+        <div class="card-body">
+
+            <form method="get" action="{% url 'longest_route' %}">
+                <button type="submit" class="btn btn-dark">
+                    Find Longest Route
+                </button>
+            </form>
+
+        </div>
+    </div>
+
+    <!-- SHORTEST PATH -->
+    <div class="card shadow-sm">
+        <div class="card-header fw-bold">Find Shortest Path Between Airports</div>
+        <div class="card-body">
+
+            <form method="get" action="{% url 'shortest_path' %}" class="row g-3">
+                <div class="col-md-4">
+                    <input type="text" name="source" class="form-control"
+                           placeholder="Source Airport"  required>
+                </div>
+
+                <div class="col-md-4">
+                    <input type="text" name="destination" class="form-control"
+                           placeholder="Destination Airport"  required>
+                </div>
+
+                <div class="col-md-4">
+                    <button type="submit" class="btn btn-dark w-100">
+                        Find Shortest Path
+                    </button>
+                </div>
+            </form>
+
+        </div>
+    </div>
+
+</div>
+
+<script src="{% static 'routes/routes.js' %}"></script>
+</body>
+</html>

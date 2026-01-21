@@ -1,0 +1,10 @@
+<h3>Longest Route</h3>
+{% if route %}
+<p>
+    {{ route.parent.code }} → {{ route.child.code }} |
+    {{ route.position }} |
+    Duration: {{ route.duration }}
+</p>
+{% else %}
+<p>No routes available</p>
+{% endif %}
